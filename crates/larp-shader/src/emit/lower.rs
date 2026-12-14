@@ -14151,6 +14151,32 @@ impl<'a> Lower<'a> {
                     self.float_of(v)?
                 });
             }
+			if super::by_hash::plain_copy(inst.machine.offset) {
+			let c = self.cur;
+			let code = self.as_int(vals[0]);
+			let m63 = self.s.m.i32(63);
+			let low = self.s.m.bin(c, Bin::And, code, m63);
+			let f32t = self.s.t.f32;
+			let lf = self.s.m.cast(c, Cast::UiToFp, low, f32t);
+			let k = self.s.m.f32(0x3C82_0821);
+			let r = self.s.m.bin(c, Bin::Mul, lf, k);
+			let v = self.s.m.bin(c, Bin::Mul, r, r);
+			let k63 = self.s.m.f32(0x427C_0000);
+			let half = self.s.m.f32(0x3F00_0000);
+			let y = self.s.m.bin(c, Bin::Mul, v, k63);
+			let y = self.s.m.bin(c, Bin::Add, y, half);
+			let i32t = self.s.t.i32;
+			let u = self.s.m.cast(c, Cast::FpToUi, y, i32t);
+			let two = self.s.m.i32(2);
+			let u = self.s.m.bin(c, Bin::Shl, u, two);
+			let six = self.s.m.i32(6);
+			let m3 = self.s.m.i32(3);
+			let cls = self.s.m.bin(c, Bin::LShr, code, six);
+			let cls = self.s.m.bin(c, Bin::And, cls, m3);
+			let u = self.s.m.bin(c, Bin::Or, u, cls);
+			let plain = self.as_float(u);
+			vals = vec![plain; 4];
+}
             let h = self.handle(site, src, false, props)?;
             let at = self.begin_guarded(guard);
             let mut args = vec![h];

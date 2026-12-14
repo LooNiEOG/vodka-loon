@@ -583,6 +583,19 @@ pub(super) fn current_lowering() -> Lowering {
 /// Keyed by hash so that no other program reaches the code: CS_ClusterLightsWorldSpace
 /// (d3e5b737ea7cc150), whose APPROXIMATE local-waves form also leaves early-outs out, chose
 /// another form with it and stays as it was.
+// Convert selected shadow atlas stores to linear visibility
+// in the upper six bits, preserving the class in the lower two.
+const PLAIN_COPIES: &[(u64, &[usize])] =
+    include!("by_hash/plain_copies.rs");
+
+pub(super) fn plain_copy(offset: usize) -> bool {
+    plain_copies_of(current_hash()).is_some_and(|o| o.contains(&offset))
+}
+
+fn plain_copies_of(h: u64) -> Option<&'static [usize]> {
+    PLAIN_COPIES.iter().find(|e| e.0 == h).map(|e| e.1)
+}
+
 pub(super) const STRIPPED_GONE: &[u64] = include!("by_hash/stripped_gone.rs");
 
 /// Programs of [`STRIPPED_GONE`] whose stripped forms also leave out the cautious half of the
@@ -787,6 +800,12 @@ pub fn rules_for(container: &[u8]) -> [u8; 32] {
     }
     any |= feed_water_fallback(&mut f, h);
     // (tag 7)
+	if let Some(offsets) = plain_copies_of(h) {
+    f.u64(0x41544C41535F5632);
+    f.u64(2);
+    f.list(offsets, |f, &o| f.usize(o));
+    any = true;
+}
     any |= super::sites::feed(h, &mut f);
     if any { *f.0.finalize().as_bytes() } else { NO_RULES }
 }

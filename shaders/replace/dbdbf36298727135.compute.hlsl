@@ -7687,7 +7687,7 @@ void comp_main()
                                 float _31241 = float((_31236 >> 2u) & 255u);
                                 float _31245 = 0.01587301678955554962158203125f * _31241;
                                 float _31248 = (_31241 == 0.0f) ? 0.0f : _31245;
-                                float _31249 = _31248 * _31248;
+                                float _31249 = _31248;
                                 _35451 = asuint((_31248 == 0.0f) ? 0.0f : _31249);
                                 _35452 = asuint(float((_31236 & 3u) & 255u));
                             }
@@ -8011,7 +8011,7 @@ void comp_main()
                                 float _32110 = float((_32105 >> 2u) & 255u);
                                 float _32114 = 0.01587301678955554962158203125f * _32110;
                                 float _32116 = (_32110 == 0.0f) ? 0.0f : _32114;
-                                float _32117 = _32116 * _32116;
+                                float _32117 = _32116;
                                 _35449 = asuint(float((_32105 & 3u) & 255u));
                                 _35450 = asuint((_32116 == 0.0f) ? 0.0f : _32117);
                             }
@@ -8438,7 +8438,7 @@ void comp_main()
                     uint _33744 = (_33708 <= WaveReadLaneFirst(_33736 ? (_33735 - _33708) : _33735)) ? (_33738 + 1u) : _33738;
                     uint _33747 = (_33744 << 3u) + _230;
                     uint _33750 = (((4u & (~(_149 << 2u))) + 4u) * (_33683 - (_33744 * _33708))) + _409;
-                    float _33751 = asfloat((uint(mad(63.0f, sqrt((_33660 == 0.0f) ? 0.0f : _33668), 0.5f)) << 2u) | ((3u < _33678) ? 3u : _33678));
+                    float _33751 = asfloat((uint(mad(63.0f, (_33660 == 0.0f) ? 0.0f : _33668, 0.5f)) << 2u) | ((3u < _33678) ? 3u : _33678));
                     heap_RWTexture2D_float4(min(asuint(asfloat(table_lists.Load<uint>((_33665 >> 2u) * 4 + 0))), 999999u))[uint2(_33750, _33747)] = _33751.xxxx;
                     heap_RWTexture2D_float4(min(asuint(asfloat(table_lists.Load<uint>((_33675 >> 2u) * 4 + 0))), 999999u))[uint2(_33750, _33747)] = _33751.xxxx;
                 }
@@ -8462,7 +8462,7 @@ void comp_main()
                     uint _33841 = (_33805 <= WaveReadLaneFirst(_33833 ? (_33832 - _33805) : _33832)) ? (_33835 + 1u) : _33835;
                     uint _33844 = (_33841 << 3u) + _230;
                     uint _33847 = (((4u & (~(_149 << 2u))) + 4u) * (_33683 - (_33841 * _33805))) + (1u | _409);
-                    float _33848 = asfloat((uint(mad(63.0f, sqrt((_33772 == 0.0f) ? 0.0f : _33774), 0.5f)) << 2u) | ((3u < _33779) ? 3u : _33779));
+                    float _33848 = asfloat((uint(mad(63.0f, (_33772 == 0.0f) ? 0.0f : _33774, 0.5f)) << 2u) | ((3u < _33779) ? 3u : _33779));
                     heap_RWTexture2D_float4(min(asuint(asfloat(table_lists.Load<uint>((_33665 >> 2u) * 4 + 0))), 999999u))[uint2(_33847, _33844)] = _33848.xxxx;
                     heap_RWTexture2D_float4(min(asuint(asfloat(table_lists.Load<uint>((_33675 >> 2u) * 4 + 0))), 999999u))[uint2(_33847, _33844)] = _33848.xxxx;
                 }
