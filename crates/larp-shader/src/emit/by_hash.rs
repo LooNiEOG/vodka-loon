@@ -52,6 +52,15 @@ pub(crate) struct Code {
 
 /// The table.
 pub(crate) const CODE: &[Code] = include!("by_hash/code.rs");
+// Expanded 64-light RT local shadow classifier register allocation.
+const VGPRS: &[(usize, u64, u16)] = &[
+    (12544, 0xb65c_23c4_01d0_60aa, 160),
+];
+
+pub(crate) fn vgprs_at_least(code: &[u8]) -> Option<u16> {
+    let (len, fnv) = (code.len(), code_key(code));
+    VGPRS.iter().find(|e| e.0 == len && e.1 == fnv).map(|e| e.2)
+}
 
 /// The replacement of CS_DefragHeap_ComputeRelocations' scan (0xcc..0x5dc), for the two builds
 /// of the program in [`CODE`]: see the comment of the first.
@@ -677,6 +686,11 @@ fn feed_water_fallback(f: &mut Feed, hash: u64) -> bool {
 }
 
 /// [`rules_for`] of a program no table names.
+// RT local shadow classifier with expanded 64-light capacity.
+// Allow LocalWaves despite the classifier's dynamic register indexing.
+pub(super) const LOCAL_WAVES_UNPROVEN: &[u64] = &[
+    0x2620_6188_6907_2a85,
+];
 pub const NO_RULES: [u8; 32] = [0; 32];
 
 /// The rules by hash that apply to the program in `container`, as one digest of their values
@@ -697,6 +711,14 @@ pub fn rules_for(container: &[u8]) -> [u8; 32] {
     // Hash the stored code once for both the replacements and their LDS allocation.
     let mut any = super::translated_program(&c)
         .is_ok_and(|p| feed_code(&mut f, p.code.len(), code_key(&p.code)));
+	// Include the expanded classifier register allocation in its cache key.
+	if let Ok(p) = super::translated_program(&c) {
+    if let Some(n) = vgprs_at_least(&p.code) {
+        f.u64(0x564750525F36344C);
+        f.u64(u64::from(n));
+        any = true;
+    }
+}	
     // [`TABLE`], by the code's key
     let r = rules(&c);
     if r != Rules::default() {

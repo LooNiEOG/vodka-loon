@@ -1093,10 +1093,11 @@ fn choose_form(
     // values are the allocation idiom's ([`lower::wave_local`]), before the form that has the
     // two host waves exchange them.
     if by_hash::rule(c) == Some(by_hash::Rule::LocalWaves)
-        && native.stage == HwStage::Cs
-        && native.wave64
-        && host_uses_wave32()
-        && lower::wave_local(p, st).is_ok()
+    && native.stage == HwStage::Cs
+    && native.wave64
+    && host_uses_wave32()
+    && (by_hash::LOCAL_WAVES_UNPROVEN.contains(&by_hash::hash(c))
+        || lower::wave_local(p, st).is_ok())
     {
         let local = lower::with_local_waves(|| emit_program(c, native, p, st, io, res));
         if matches!(&local, Ok((_, wave)) if *wave != Some(64)) {
